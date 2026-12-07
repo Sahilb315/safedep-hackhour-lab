@@ -23,14 +23,14 @@ jobs:
       run:
         working-directory: app-node
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       # v2 tag pinned to its commit. Bump with: git ls-remote https://github.com/safedep/pmg refs/tags/v2
       - uses: safedep/pmg@089142e28961c08c6f2bde4c4668ca49a3dfa7d6 # v2
         with:
           api-key: ${{ secrets.SAFEDEP_API_KEY }}
           tenant-id: ${{ secrets.SAFEDEP_TENANT_ID }}
           endpoint-id: gh:${{ github.repository }}/node
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 22
       - run: npm ci --no-audit --no-fund
@@ -43,13 +43,13 @@ jobs:
       run:
         working-directory: app-python
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - uses: safedep/pmg@089142e28961c08c6f2bde4c4668ca49a3dfa7d6 # v2
         with:
           api-key: ${{ secrets.SAFEDEP_API_KEY }}
           tenant-id: ${{ secrets.SAFEDEP_TENANT_ID }}
           endpoint-id: gh:${{ github.repository }}/python
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - run: pip install --no-cache-dir -r requirements.txt
