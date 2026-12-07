@@ -1,0 +1,66 @@
+# Manually simulate a compromised dependency inside CI and watch PMG stop it.
+# Actions tab -> "PMG attack simulation" -> Run workflow -> pick a scenario.
+#
+# Expected: the install step fails, the job summary lists the blocked package,
+# and (with secrets set) the event lands in app.safedep.io.
+name: PMG attack simulation
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenario:
+        description: What to try to install
+        type: choice
+        default: npm-malware
+        options:
+          - npm-malware
+          - pypi-malware
+          - npm-cooldown
+          - npm-cloud-policy
+      package:
+        description: "Only for npm-cooldown / npm-cloud-policy: name@version to install"
+        required: false
+        default: left-pad@1.3.0
+      paranoid:
+        description: Paranoid mode (block suspicious too, fail closed if analysis is down)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: safedep/pmg@089142e28961c08c6f2bde4c4668ca49a3dfa7d6 # v2
+        with:
+          api-key: ${{ secrets.SAFEDEP_API_KEY }}
+          tenant-id: ${{ secrets.SAFEDEP_TENANT_ID }}
+          endpoint-id: gh:${{ github.repository }}/attack-sim
+          paranoid: ${{ inputs.paranoid }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: npm install safedep-test-pkg (flagged malicious)
+        if: inputs.scenario == 'npm-malware'
+        working-directory: app-node
+        run: npm install --prefer-online safedep-test-pkg@0.1.3
+
+      - name: pip install safedep-test-pkg (flagged malicious)
+        if: inputs.scenario == 'pypi-malware'
+        working-directory: app-python
+        run: pip install --no-cache-dir safedep-test-pkg==0.0.4
+
+      - name: npm install a fresh release / a cloud-policy blocked package
+        if: inputs.scenario == 'npm-cooldown' || inputs.scenario == 'npm-cloud-policy'
+        working-directory: app-node
+        env:
+          PKG: ${{ inputs.package }}
+        run: npm install --prefer-online --ignore-scripts "$PKG"

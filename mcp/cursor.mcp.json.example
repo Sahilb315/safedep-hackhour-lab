@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "safedep": {
+      "url": "https://mcp.safedep.io/model-context-protocol/threats/v1/mcp",
+      "headers": {
+        "Authorization": "<API key>",
+        "X-Tenant-ID": "<tenant domain>"
+      }
+    }
+  }
+}

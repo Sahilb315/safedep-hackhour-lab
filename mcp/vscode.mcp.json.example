@@ -1,0 +1,16 @@
+{
+  "inputs": [
+    { "type": "promptString", "id": "safedep-key", "description": "SafeDep API key", "password": true },
+    { "type": "promptString", "id": "safedep-tenant", "description": "SafeDep tenant domain" }
+  ],
+  "servers": {
+    "safedep": {
+      "type": "http",
+      "url": "https://mcp.safedep.io/model-context-protocol/threats/v1/mcp",
+      "headers": {
+        "Authorization": "${input:safedep-key}",
+        "X-Tenant-ID": "${input:safedep-tenant}"
+      }
+    }
+  }
+}

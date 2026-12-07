@@ -1,0 +1,14 @@
+{
+  "name": "hackhour-node-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tiny Express service used as the guinea pig for the SafeDep hack hour",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "4.21.2"
+  }
+}
